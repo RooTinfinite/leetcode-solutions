@@ -1,11 +1,5 @@
-class Solution(object):
-    def earliestActivationTimes(self, n, edges, requiredSignals):
-        """
-        :type n: int
-        :type edges: List[List[int]]
-        :type requiredSignals: List[int]
-        :rtype: List[int]
-        """
+class Solution:
+    def earliestActivationTimes(self, n: int, edges: list[list[int]], requiredSignals: list[int]) -> list[int]:
         adj = [[] for _ in range(n)]
         for u, v, d in edges:
             adj[u].append((v, d))
