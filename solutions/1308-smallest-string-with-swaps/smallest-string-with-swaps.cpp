@@ -1,54 +1,64 @@
-class Solution {
+// union find class with size
+constexpr int N=1e5;
+int Root[N], Size[N];
+class UnionFind {
 public:
-    // Maximum number of vertices
-    static const int N = 100001;
-    vector<int> adj[N];
-    bool visited[N];
-    
-    void DFS(string& s, int vertex, vector<char>& characters, vector<int>& indices) {
-        // Add the character and index to the list
-        characters.push_back(s[vertex]);
-        indices.push_back(vertex);
-        
-        visited[vertex] = true;
-        
-        // Traverse the adjacents
-        for (int adjacent : adj[vertex]) {
-            if (!visited[adjacent]) {
-                DFS(s, adjacent, characters, indices);
-            }
-        }
+    int n;
+    UnionFind(int n): n(n){
+        iota(Root, Root+n, 0); 
+        fill_n(Size, n, 1);   
     }
     
-    string smallestStringWithSwaps(string s, vector<vector<int>>& pairs) {
-        // Build the adjacency list
-        for (vector<int> edge : pairs) {
-            int source = edge[0];
-            int destination = edge[1];
-            
-            // Undirected edge
-            adj[source].push_back(destination);
-            adj[destination].push_back(source);
-        }
-        
-        for (int vertex = 0; vertex < s.size(); vertex++) {
-            // If not covered in the DFS yet
-            if (!visited[vertex]) {
-                vector<char> characters;
-                vector<int> indices;
-                
-                DFS(s, vertex, characters, indices);
-                // Sort the list of characters and indices
-                sort(characters.begin(), characters.end());
-                sort(indices.begin(), indices.end());
+    int Find(int x) { //path compressed
+        return (x==Root[x]) ? x : Root[x] = Find(Root[x]);
+    }
 
-                // Store the sorted characters corresponding to the index
-                for (int index = 0; index < characters.size(); index++) {
-                    s[indices[index]] = characters[index];
-                }
+    bool Union(int x, int y) {       
+        x=Find(x), y=Find(y);
+        if (x == y) return 0; //already have same root
+        if (Size[x] > Size[y]) {
+            Size[x] +=Size[y];
+            Root[y] = x;
+        } 
+        else {
+            Size[y] += Size[x];
+            Root[x] = y;
+        }       
+        return 1;// merge 2 disjoint sets
+    } 
+};
+bitset<N> isRt;
+string seq[N];
+vector<int> idx[N];
+class Solution {
+public:
+    static string smallestStringWithSwaps(string& s, vector<vector<int>>& pairs) {
+        const int n=s.size();
+        UnionFind G(n);
+        for(auto& p : pairs)
+            G.Union(p[0], p[1]);
+
+        memset(&isRt, 0, (n+7)>>3);//reset isRt
+        for(int i=0; i<n; i++){
+            int Rt=G.Find(i);
+            if(!isRt[Rt]){ 
+                const int sz=Size[Rt];
+                seq[Rt]="";// reset
+                idx[Rt].clear();
+                
+                seq[Rt].reserve(sz); 
+                idx[Rt].reserve(sz);
+                isRt[Rt]=1;
             }
+            seq[Rt].push_back(s[i]);
+            idx[Rt].push_back(i);
         }
-        
+        for(int rt=isRt._Find_first(); rt<n; rt=isRt._Find_next(rt)){
+            sort(seq[rt].begin(), seq[rt].end());
+            const int jM=idx[rt].size();
+            for (int j=0; j<jM; j++) 
+                s[idx[rt][j]]=seq[rt][j];
+        }
         return s;
     }
 };
